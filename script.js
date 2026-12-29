@@ -1,41 +1,88 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const character = document.querySelector('.dino');
-  const block = document.querySelector('.cactus');
+  const game = document.getElementById('game');
+  const dino = document.getElementById('dino');
+  const cactus = document.getElementById('cactus');
+  const scoreEl = document.getElementById('score');
+  const bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay');
+  const overlayText = document.getElementById('overlayText');
+  const restartBtn = document.getElementById('restartBtn');
+
+  let score = 0;
+  let best = Number(localStorage.getItem('dinoBestScore') || 0);
+  let gameOver = false;
+  let isJumping = false;
+
+  bestEl.textContent = best;
 
   const jump = () => {
-    // Add class to initiate jump
-    character.classList.add('animate');
-
-    // Remove class after animation duration (500ms)
+    if (gameOver || isJumping) return;
+    isJumping = true;
+    dino.classList.add('animate');
     setTimeout(() => {
-      character.classList.remove('animate');
-    }, 500);
+      dino.classList.remove('animate');
+      isJumping = false;
+    }, 550);
   };
 
-  // Trigger jump on spacebar press
+  const endGame = () => {
+    gameOver = true;
+    cactus.classList.remove('moving');
+    if (score > best) {
+      best = score;
+      localStorage.setItem('dinoBestScore', String(best));
+      bestEl.textContent = best;
+    }
+    overlayText.textContent = `Game Over! Score: ${score}`;
+    overlay.hidden = false;
+  };
+
+  const startGame = () => {
+    gameOver = false;
+    score = 0;
+    scoreEl.textContent = '0';
+    overlay.hidden = true;
+    cactus.classList.remove('moving');
+    void cactus.offsetWidth; // Restart animation cleanly
+    cactus.classList.add('moving');
+  };
+
   document.addEventListener('keydown', (event) => {
-    if (event.code === 'Space') {
-      jump();
+    if (event.code === 'Space' || event.code === 'ArrowUp') {
+      event.preventDefault();
+      if (gameOver) startGame();
+      else jump();
     }
   });
 
-  // Check for collision
-  const checkDead = setInterval(() => {
-    const blockLeft = parseInt(
-      window.getComputedStyle(block).getPropertyValue('left'),
-      10,
-    );
-    const characterTop = parseInt(
-      window.getComputedStyle(character).getPropertyValue('top'),
-      10,
-    );
+  game.addEventListener('click', (event) => {
+    if (event.target === restartBtn) return;
+    jump();
+  });
 
-    // Check for collision
-    if (blockLeft < 20 && blockLeft > 0 && characterTop >= 178) {
-      block.style.animation = 'none';
-      block.style.display = 'none';
-      alert('Uh..Oh, you lose.');
-      clearInterval(checkDead); // Stop checking for collisions
+  restartBtn.addEventListener('click', startGame);
+
+  setInterval(() => {
+    if (gameOver) return;
+    score += 1;
+    scoreEl.textContent = Math.floor(score / 4);
+
+    const dinoRect = dino.getBoundingClientRect();
+    const cactusRect = cactus.getBoundingClientRect();
+
+    const paddingX = 14;
+    const paddingY = 10;
+    const hit =
+      cactusRect.left + paddingX < dinoRect.right - paddingX &&
+      cactusRect.right - paddingX > dinoRect.left + paddingX &&
+      cactusRect.top + paddingY < dinoRect.bottom - paddingY &&
+      cactusRect.bottom - paddingY > dinoRect.top + paddingY;
+
+    if (hit) {
+      score = Math.floor(score / 4);
+      endGame();
     }
-  }, 100);
+  }, 30);
+
+  startGame();
 });
