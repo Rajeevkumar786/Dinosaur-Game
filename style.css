@@ -1,78 +1,150 @@
 * {
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
   background-color: rgb(27, 75, 133);
+  font-family: Arial, Helvetica, sans-serif;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 16px;
 }
 
 .game-heading {
   text-align: center;
-  font-family: Arial, Helvetica, sans-serif;
   color: rgb(0, 247, 255);
   text-shadow: 3px 2px rgb(128, 0, 0);
-  font-size: 5em;
-  margin: 40px 0;
+  font-size: clamp(2rem, 6vw, 4rem);
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: 0.95rem;
+  color: #e2e8f0;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+kbd {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-family: monospace;
+}
+
+.hud {
+  display: flex;
+  gap: 28px;
+  font-size: 1.15rem;
+  margin-bottom: 14px;
 }
 
 .game {
-  width: 800px;
-  height: 300px;
-  margin: 60px auto;
-  display: flex;
-  border: 3px solid rgb(0, 247, 255);
-}
-
-.cactus {
-  height: 40px;
-  object-fit: contain;
   position: relative;
-  top: 261px;
-  left: 670px;
-  animation: block 3s infinite linear;
+  width: min(100%, 760px);
+  height: 280px;
+  border: 3px solid rgb(0, 247, 255);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #163a68 0%, #1e4b85 80%, #123156 100%);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
 }
 
-.block {
-  height: 40px;
+.ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24px;
+  background: #0f294a;
+  border-top: 2px solid rgb(0, 247, 255);
 }
 
 .character {
-  height: 100px;
+  position: absolute;
+  left: 48px;
+  bottom: 24px;
+  width: 72px;
+  height: 76px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
 }
 
 .dino {
-  height: 100px;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
-  position: relative;
-  top: 200px;
 }
 
-.animate {
-  animation: character 500ms;
+.character.animate {
+  animation: jump 550ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
-@keyframes block {
-  0% {
-    left: 670px;
-  }
-
-  100% {
-    left: -60px;
-  }
+.cactus {
+  position: absolute;
+  right: -45px;
+  bottom: 22px;
+  width: 36px;
+  height: 50px;
 }
 
-@keyframes character {
-  0% {
-    top: 203px;
-  }
+.cactus.moving {
+  animation: moveCactus 1.9s infinite linear;
+}
 
-  30% {
-    top: 140px;
-  }
+@keyframes moveCactus {
+  0% { right: -45px; }
+  100% { right: calc(100% + 45px); }
+}
 
-  70% {
-    top: 140px;
-  }
+@keyframes jump {
+  0% { bottom: 24px; }
+  45% { bottom: 138px; }
+  58% { bottom: 138px; }
+  100% { bottom: 24px; }
+}
 
-  100% {
-    top: 203px;
-  }
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 21, 41, 0.82);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  z-index: 10;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.overlay p {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: rgb(0, 247, 255);
+}
+
+#restartBtn {
+  padding: 10px 24px;
+  font-size: 1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 999px;
+  background: rgb(0, 247, 255);
+  color: #0b223f;
+  cursor: pointer;
+}
+
+#restartBtn:hover {
+  opacity: 0.9;
 }
